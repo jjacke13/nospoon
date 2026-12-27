@@ -126,7 +126,7 @@ jobs:
   # ====================================================================
   macos:
     name: Build (macos-aarch64-${{ matrix.variant }})
-    runs-on: macos-14
+    runs-on: macos-15
     strategy:
       fail-fast: false
       matrix:
@@ -244,7 +244,7 @@ jobs:
 
       - name: Configure + build
         shell: pwsh
-        # clang-cl (from Visual Studio's Clang component) instead of
+        # clang-cl (pinned below) instead of
         # MSVC's cl.exe: libudx uses the GCC extension `x ?: 1` (omitted
         # middle operand) which cl rejects; clang-cl accepts it while
         # producing MSVC-ABI objects compatible with the vcpkg triplet.
@@ -259,6 +259,17 @@ jobs:
         # the libuv version guard in cpp/CMakeLists.txt runs, so a bad libuv
         # fails here rather than shipping.
         run: |
+          # MSVC 14.52 headers require Clang 22+, but the runner defaults to 20.
+          $installer = "$env:RUNNER_TEMP/LLVM-22.1.8-win64.exe"
+          curl.exe -fL --retry 3 -o $installer https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/LLVM-22.1.8-win64.exe
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $installer -Algorithm SHA256).Hash -ne '16e5709785fef73c854646241c4a92c5cd574318d1b33c63330dd7721903e55c') {
+            throw 'LLVM download or checksum failed'
+          }
+          $install = Start-Process $installer -ArgumentList '/S', "/D=$env:RUNNER_TEMP\llvm22" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'LLVM install failed' }
+          $clang = "$env:RUNNER_TEMP/llvm22/bin/clang-cl.exe"
+          & $clang --version
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot run clang-cl' }
           # HYPERDHT_DEBUG is substituted by GitHub before the shell sees
           # it, NOT via a PowerShell variable. `-DNAME=$var` with no space
           # is parsed by PowerShell as a parameter token and passed
@@ -271,8 +282,8 @@ jobs:
           cmake -S cpp -B cpp/build -G Ninja `
             -DCMAKE_BUILD_TYPE=Release `
             -DHYPERDHT_DEBUG=${{ matrix.variant == 'debug' && 'ON' || 'OFF' }} `
-            -DCMAKE_C_COMPILER=clang-cl `
-            -DCMAKE_CXX_COMPILER=clang-cl `
+            "-DCMAKE_C_COMPILER=$clang" `
+            "-DCMAKE_CXX_COMPILER=$clang" `
             -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT\scripts\buildsystems\vcpkg.cmake" `
             -DVCPKG_TARGET_TRIPLET=x64-windows-static `
             -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded

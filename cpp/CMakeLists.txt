@@ -104,7 +104,7 @@ if(NOSPOON_FETCH_HYPERDHT)
     set(HYPERDHT_DEBUG ${HYPERDHT_DEBUG} CACHE BOOL "" FORCE)
     FetchContent_Declare(hyperdht
         GIT_REPOSITORY https://github.com/jjacke13/hyperdht-cpp.git
-        GIT_TAG 7967fa909e9145b91483c087774b91267d935feb # v0.6.0
+        GIT_TAG 8a0ca87eff100197e973bfef468c2981b3e92171 # v0.7.0
         GIT_SUBMODULES_RECURSE ON
         GIT_SHALLOW OFF)
     FetchContent_MakeAvailable(hyperdht)

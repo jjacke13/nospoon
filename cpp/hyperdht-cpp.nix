@@ -4,7 +4,7 @@
 # C FFI) so that nospoon-cpp can link against internal classes like
 # `HyperDHT`, `Server`, `SecretStreamDuplex` etc.
 #
-# Fetch all pinned submodules, including v0.6.0's libuv/libsodium sources.
+# Fetch all pinned submodules, including v0.7.0's libuv/libsodium sources.
 # CMake builds libudx; libuv/libsodium still come from the caller's inputs.
 
 {
@@ -24,7 +24,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "hyperdht-cpp";
-  # Pinned to the v0.6.0 release (immutable commit below).
+  # Pinned to the v0.7.0 release (immutable commit below).
   # Previous pin 95cb5d9 adds ConnectError::name() — the library strerror()
   # that cpp/connect_error.hpp used to duplicate. Everything below is the
   # 9580f99 (upstream 0.5.0) 2026-08-22 server punch-socket
@@ -102,13 +102,13 @@ stdenv.mkDerivation (finalAttrs: {
   #            what stops nospoon's TUN address being announced.
   #
   # Bump together with `rev` + `hash` when upstream advances.
-  version = "0.6.0";
+  version = "0.7.0";
 
   src = fetchFromGitHub {
     owner = "jjacke13";
     repo = "hyperdht-cpp";
-    rev = "7967fa909e9145b91483c087774b91267d935feb";
-    hash = "sha256-8B415QjvsnQJVAESyF4ZJJ1qY0CyY/vc//XCSvRTXYA=";
+    rev = "8a0ca87eff100197e973bfef468c2981b3e92171";
+    hash = "sha256-+RuECLElEGERflzHwzt8QkQ9sgpd6Ykgyf9WclUqVf8=";
     fetchSubmodules = true;
   };
 
